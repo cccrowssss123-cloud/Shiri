@@ -20,7 +20,7 @@ test('week boundaries, leap years and ISO weeks', () => {
   assert.equal(c.validDate('2025-02-29'), false)
 })
 test('quick entry preserves notes and separates dates from deadlines', () => {
-  assert.ok(input.every(c.validateTask))
+  assert.ok(input.every((t) => c.validateTask(t, settings.projects)))
   assert.equal(input[0].time, '14:30')
   assert.equal(input[0].memo, '先核对数据')
   assert.equal(input[1].next, '2025-12-18')
@@ -76,4 +76,38 @@ test('backup validates before restore, preserves multiline notes, rejects malfor
     assert.throws(() => c.decode(JSON.stringify({ ...saved, tasks })))
   }
   assert.throws(() => c.decode('{}'))
+})
+test('adding categories retains old assignments, including after a backup round trip', () => {
+  const original = { version: 1, settings: c.defaults(), tasks: input }
+  const copy = c.decode(JSON.stringify(original))
+  copy.settings.projects.push(...Array.from({ length: 24 }, (_, i) => '自定义 ' + i))
+  const added = ['阅读文献', '跟进 明天 确认交付', '截止 30天后 提交报告'].map((line, i) => ({
+    ...c.parseLine(line, today, 29),
+    id: 10 + i,
+  }))
+  copy.tasks.push(...added)
+  assert.deepEqual(c.decode(JSON.stringify(copy)), copy)
+  assert.deepEqual(copy.tasks.slice(0, input.length), original.tasks)
+  assert.deepEqual(
+    c.reminderList(copy.tasks, 29).map((t) => t.id),
+    [11, 12],
+  )
+  assert.ok(added.every((t) => c.validateTask(t, copy.settings.projects)))
+  assert.ok(!c.validateTask({ ...added[0], p: 30 }, copy.settings.projects))
+  assert.ok(!c.validateTask({ ...added[0], p: -1 }, copy.settings.projects))
+  assert.ok(!c.validateTask({ ...added[0], p: 6.25 }, copy.settings.projects))
+  assert.equal(c.reminderList(copy.tasks, 0).length, 3)
+})
+test('custom category names are validated and survive a rename', () => {
+  for (const invalid of [[], [''], ['  '], ['工作', ' 工作 '], ['x'.repeat(25)], [42]]) {
+    assert.equal(c.validProjects(invalid), false)
+  }
+  const custom = c.defaults()
+  custom.projects.push('长名称的分类 A&B <2027>')
+  const data = { version: 1, settings: custom, tasks: [{ ...input[0], p: 6 }] }
+  custom.projects[6] = '文献 & 数据'
+  const restored = c.decode(JSON.stringify(data))
+  assert.equal(restored.settings.projects[restored.tasks[0].p], '文献 & 数据')
+  data.settings.projects.pop()
+  assert.throws(() => c.decode(JSON.stringify(data)))
 })

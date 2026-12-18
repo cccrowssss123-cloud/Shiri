@@ -51,7 +51,16 @@ const Shiri = (() => {
       .reverse()
       .sort((a, b) => key(a).localeCompare(key(b)))
   }
-  function validateTask(t) {
+  const projectNameLimit = 24
+  function validProjects(names) {
+    return (
+      Array.isArray(names) &&
+      names.length > 0 &&
+      names.every((name) => typeof name === 'string' && name.trim() && name.length <= projectNameLimit) &&
+      new Set(names.map((name) => name.trim())).size === names.length
+    )
+  }
+  function validateTask(t, projects = defaults().projects) {
     if (
       !t ||
       !['task', 'wait', 'goal'].includes(t.kind) ||
@@ -62,7 +71,7 @@ const Shiri = (() => {
       t.id < 1 ||
       !Number.isInteger(t.p) ||
       t.p < 0 ||
-      t.p > 5 ||
+      t.p >= projects.length ||
       (t.memo !== undefined && typeof t.memo !== 'string') ||
       (t.done !== undefined && typeof t.done !== 'boolean')
     )
@@ -93,15 +102,16 @@ const Shiri = (() => {
     const s = data.settings
     if (
       !s ||
-      !Array.isArray(s.projects) ||
-      s.projects.length !== 6 ||
-      !s.projects.every((n) => typeof n === 'string' && n.trim() && n.length <= 12) ||
+      !validProjects(s.projects) ||
       !validTime(s.alarm) ||
       typeof s.notifications !== 'boolean' ||
       !['day', 'week', 'month'].includes(s.view)
     )
       throw Error('设置内容无效')
-    if (!data.tasks.every(validateTask) || new Set(data.tasks.map((t) => t.id)).size !== data.tasks.length)
+    if (
+      !data.tasks.every((t) => validateTask(t, s.projects)) ||
+      new Set(data.tasks.map((t) => t.id)).size !== data.tasks.length
+    )
       throw Error('备份中的任务不完整，或编号重复')
     return data
   }
@@ -225,6 +235,8 @@ const Shiri = (() => {
     validDate,
     validTime,
     defaults,
+    projectNameLimit,
+    validProjects,
     validateTask,
     decode,
     alarms,

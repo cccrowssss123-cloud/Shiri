@@ -1743,3 +1743,50 @@ body {
     font-size: 11px;
   }
 }
+
+/* Categories can be added without dismissing an in-progress task. */
+#shiri .sh-category-head,
+#shiri .sh-category-choice,
+#shiri .sh-new-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  min-width: 0;
+}
+#shiri .sh-category-choice {
+  align-items: flex-end;
+}
+#shiri .sh-category-choice label {
+  flex: 1;
+  min-width: 0;
+}
+#shiri .sh-category-choice .sh-action {
+  height: 37px;
+  padding: 5px 10px;
+}
+#shiri .sh-new-name input,
+#shiri .sh-names input {
+  flex: 1;
+  min-width: 0;
+}
+#shiri .sh-names label {
+  min-width: 0;
+}
+#shiri .sh-tag-grid,
+#shiri .sh-names {
+  max-height: min(27vh, 238px);
+  overflow-y: auto;
+  padding: 3px;
+  margin-inline: -3px;
+}
+#shiri .sh-category {
+  min-width: 0;
+}
+#shiri .sh-tag-grid:has(> :nth-child(9)) {
+  margin-top: 3px;
+}
+#shiri .sh-meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

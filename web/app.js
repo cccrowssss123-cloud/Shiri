@@ -91,6 +91,25 @@
     ['#ed809f', '#ffe9f0', '#a34062', '#522d3d', '#ffc1d3'],
   ]
   const hue = (p) => {
+    // Keep the original six colors. A new color is stable across restarts and renames.
+    if (p >= palette.length) {
+      const h = (355 + (p - palette.length) * 137.508) % 360
+      return (
+        '--color:hsl(' +
+        h +
+        ' 64% 54%);' +
+        '--tint:light-dark(hsl(' +
+        h +
+        ' 75% 94%),hsl(' +
+        h +
+        ' 36% 23%));' +
+        '--deep:light-dark(hsl(' +
+        h +
+        ' 64% 26%),hsl(' +
+        h +
+        ' 78% 85%))'
+      )
+    }
     const [c, t, i, dt, di] = palette[p]
     return (
       '--color:' + c + ';--tint:light-dark(' + t + ',' + dt + ');--deep:light-dark(' + i + ',' + di + ')'
@@ -256,14 +275,16 @@
         icon('check') + '已完成' + badge(tasks.filter((t) => matches(t) && t.done).length) + icon('right'),
         'sh-kind',
       ) +
-      '</div><section class="sh-zone sh-tags"><h2>我的分类</h2><div class="sh-tag-grid">' +
+      '</div><section class="sh-zone sh-tags"><div class="sh-category-head"><h2>我的分类</h2>' +
+      ib('add-category', 'plus', '添加分类') +
+      '</div><div class="sh-tag-grid">' +
       projects
         .map((name, p) =>
           btn(
             'filter:' + p,
             (filter === p ? icon('check') : dot(p)) + name,
             'sh-category' + (filter === p ? ' picked' : ''),
-            '筛选' + name,
+            '筛选' + settings.projects[p],
             'style="' + hue(p) + '" aria-pressed="' + (filter === p) + '"',
           ),
         )
@@ -874,9 +895,11 @@
       (wait ? '要跟进什么？' : goal ? '要在截止前完成什么？' : '任务名称') +
       '" required>'
     fields +=
-      '<label>分类<select name="p">' +
+      '<div class="sh-category-choice"><label>分类<select name="p">' +
       projects.map((n, i) => option(i, t.p, n)).join('') +
-      '</select></label>'
+      '</select></label>' +
+      btn('add-category:task', icon('plus') + '新建分类', 'sh-action') +
+      '</div>'
     if (wait) {
       fields +=
         inputDate('next', '下次跟进日期', t.next) +
@@ -1006,7 +1029,7 @@
     }
     const dateChanged = fresh || t.date !== find(t.id).date
     if (fresh) t.id = tasks.reduce((id, v) => Math.max(id, v.id), 0) + 1
-    if (!Shiri.validateTask(t)) {
+    if (!Shiri.validateTask(t, settings.projects)) {
       showError('请检查日期和时间。')
       return
     }
@@ -1034,6 +1057,11 @@
     saveForm()
   })
   overlay.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing && e.target.id === 'sh-category-name') {
+      e.preventDefault()
+      createCategory()
+      return
+    }
     if (e.key === 'Enter' && !e.isComposing && e.target.name === 'name') {
       e.preventDefault()
       saveForm()
@@ -1054,19 +1082,72 @@
   }
   let incoming = null,
     entries = []
+  function categoryPanel(fromTask) {
+    if (fromTask) readForm()
+    panel(
+      '新建分类',
+      '<label>分类名称<div class="sh-new-name">' +
+        dot(projects.length) +
+        '<input id="sh-category-name" maxlength="' +
+        Shiri.projectNameLimit +
+        '" autocomplete="off" placeholder="例如，论文写作" ' +
+        (fromTask ? 'data-task' : '') +
+        '></div></label>' +
+        '<div class="sh-error" role="alert" hidden></div><footer><span class="sh-spacer"></span>' +
+        btn('close', '取消', 'sh-action') +
+        btn('create-category', fromTask ? '添加并选用' : '添加分类', 'sh-primary') +
+        '</footer>',
+    )
+    q('#sh-category-name').focus()
+  }
+  function dismiss() {
+    if (q('#sh-category-name[data-task]', overlay)) formView()
+    else close()
+  }
+  function createCategory() {
+    const field = q('#sh-category-name')
+    const name = field.value.trim()
+    const names = [...settings.projects, name]
+    if (!Shiri.validProjects(names)) {
+      showError(!name ? '请输入分类名称。' : '这个分类已存在，请换个名称。')
+      field.focus()
+      return
+    }
+    // Append only. Old task indices must stay valid in all views and backups.
+    settings.projects = names
+    projects = names.map(esc)
+    const p = names.length - 1
+    if (field.hasAttribute('data-task')) {
+      draft.p = p
+      refresh()
+      formView()
+      q('select[name=p]').focus()
+    } else {
+      close()
+      refresh()
+      notice('已添加分类「' + name + '」')
+    }
+    const grid = q('.sh-tag-grid')
+    if (grid) grid.scrollTop = grid.scrollHeight
+  }
+  const nameInput = (name, i) =>
+    '<label>' +
+    dot(i) +
+    '<input aria-label="分类 ' +
+    (i + 1) +
+    '" name="category" maxlength="' +
+    Shiri.projectNameLimit +
+    '" placeholder="分类名称" value="' +
+    esc(name) +
+    '"></label>'
+  function appendName() {
+    const container = q('.sh-names')
+    const count = container.children.length
+    container.insertAdjacentHTML('beforeend', nameInput('', count))
+    container.lastElementChild.querySelector('input').focus()
+  }
   function optionsPanel() {
-    const inputs = settings.projects
-      .map(
-        (name, i) =>
-          '<label>' +
-          dot(i) +
-          '<input aria-label="分类 ' +
-          (i + 1) +
-          '" name="category" maxlength="12" value="' +
-          esc(name) +
-          '"></label>',
-      )
-      .join('')
+    const inputs = settings.projects.map(nameInput).join('')
     const switcher = bridge
       ? '<div class="sh-section"><div class="sh-setting"><label><input type="checkbox" id="alerts" ' +
         (settings.notifications ? 'checked' : '') +
@@ -1077,7 +1158,9 @@
       : '<p class="sh-note">网页版保存在当前浏览器。系统通知与每日备份可在 Mac 应用中使用。</p>'
     panel(
       '设置与备份',
-      '<div class="sh-section"><h3>分类名称</h3><div class="sh-names">' +
+      '<div class="sh-section"><div class="sh-category-head"><h3>分类名称</h3>' +
+        btn('append-name', icon('plus') + '添加分类', 'sh-txt') +
+        '</div><div class="sh-names">' +
         inputs +
         '</div></div>' +
         switcher +
@@ -1098,8 +1181,10 @@
     )
   }
   async function setOptions() {
-    const names = [...overlay.querySelectorAll('[name=category]')].map((f) => f.value.trim())
-    if (names.some((n) => !n) || new Set(names).size !== 6) {
+    const names = [...overlay.querySelectorAll('[name=category]')]
+      .map((f) => f.value.trim())
+      .filter((name, i) => i < projects.length || name)
+    if (!Shiri.validProjects(names)) {
       showError('分类名称不能为空或重复。')
       return
     }
@@ -1327,7 +1412,7 @@
     if (!selected.length) return
     let last = tasks.reduce((id, t) => Math.max(id, t.id), 0)
     const added = selected.map((t) => ({ ...t, id: ++last }))
-    if (!added.every(Shiri.validateTask)) {
+    if (!added.every((t) => Shiri.validateTask(t, settings.projects))) {
       notice('请检查日期和时间')
       return
     }
@@ -1382,7 +1467,16 @@
         showList(id)
         return
       case 'close':
-        close()
+        dismiss()
+        return
+      case 'add-category':
+        categoryPanel(id === 'task')
+        return
+      case 'create-category':
+        createCategory()
+        return
+      case 'append-name':
+        appendName()
         return
       case 'settings':
         optionsPanel()
@@ -1514,7 +1608,7 @@
       return
     }
     if (e.target === overlay) {
-      close()
+      dismiss()
       return
     }
     const b = e.target.closest('[data-act]')
@@ -1624,7 +1718,7 @@
     if (e.key === 'Escape') {
       e.preventDefault()
       stopDrag()
-      close()
+      dismiss()
     }
     if (e.key === 'Tab' && !overlay.hidden) {
       const fields = [...overlay.querySelectorAll('button,input,select,textarea')],
