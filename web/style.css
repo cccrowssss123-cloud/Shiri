@@ -1,0 +1,1745 @@
+#shiri {
+  --paper: light-dark(#fff, #222327);
+  --rail: light-dark(#f7f8fa, #1d1e22);
+  --ink: light-dark(#202634, #f4f5f7);
+  --sub: light-dark(#616b7c, #b3b8c4);
+  --faint: light-dark(#858d9c, #a0a7b4);
+  --line: light-dark(#e5e8ee, #383a40);
+  --soft: light-dark(#eff1f5, #32343b);
+  --hover: light-dark(#e9edf4, #383b42);
+  --blue: light-dark(#2666e9, #81adff);
+  --ice: light-dark(#e4eeff, #283b5d);
+  --wash: light-dark(#f4f8ff, #232d3e);
+  --bluefill: light-dark(#2869ee, #326cef);
+  --warn: light-dark(#c35a09, #ffb460);
+  --bad: light-dark(#cf4247, #ff8c90);
+  --rose: light-dark(#ffecef, #532832);
+  --radius: 9px;
+  --row: clamp(148px, 14.1cqi, 196px);
+  --railw: clamp(206px, 20.2cqi, 264px);
+  --bar: clamp(68px, 6.1cqi, 84px);
+  font:
+    14px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: var(--ink);
+  text-align: left;
+  container: shiri / inline-size;
+  isolation: isolate;
+  position: relative;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+#shiri * {
+  box-sizing: border-box;
+}
+#shiri [hidden] {
+  display: none !important;
+}
+#shiri :is(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  margin: 0;
+  min-width: 0;
+}
+#shiri button {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 7px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.35;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+#shiri button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+#shiri button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#shiri :is(h1, h2, h3, p) {
+  color: inherit;
+  letter-spacing: normal;
+  margin: 0;
+  font: inherit;
+}
+#shiri .si {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+  flex: none;
+  display: inline-block;
+}
+#shiri .sh-window {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--paper);
+  position: relative;
+}
+#shiri .sh-board {
+  display: grid;
+  grid-template-columns: var(--railw) minmax(0, 1fr);
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#shiri .sh-board.folded {
+  grid-template-columns: minmax(0, 1fr);
+}
+#shiri .sh-aside {
+  background: var(--rail);
+  border-right: 1px solid var(--line);
+  padding: 0 clamp(14px, 1.6cqi, 23px) 18px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#shiri .sh-brand {
+  height: var(--bar);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#shiri .sh-brand strong {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: 1px;
+}
+#shiri .sh-logo {
+  width: 32px;
+  filter: drop-shadow(0 2px 3px #19529a26);
+}
+#shiri .sh-spacer {
+  flex: 1;
+}
+#shiri .sh-icon {
+  color: var(--sub);
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+#shiri .sh-icon:hover,
+#shiri .sh-action:hover,
+#shiri .sh-item:hover,
+#shiri .sh-kind:hover,
+#shiri .sh-category:hover {
+  background: var(--hover);
+}
+#shiri .sh-icon .si {
+  width: 18px;
+  height: 18px;
+}
+#shiri .sh-mini {
+  padding: 2px 0 clamp(13px, 1.4cqi, 20px);
+}
+#shiri .sh-mini-title {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin-bottom: 6px;
+}
+#shiri .sh-mini-title strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+#shiri .sh-mini-title .sh-icon {
+  width: 23px;
+  height: 24px;
+}
+#shiri .sh-mini-title .si {
+  width: 15px;
+}
+#shiri .sh-dates {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  font-size: 12px;
+}
+#shiri .sh-dates .wd {
+  font-size: 11px;
+  color: var(--sub);
+  padding: 3px 0 6px;
+}
+#shiri .sh-dates .sh-date {
+  height: clamp(24px, 2.05cqi, 30px);
+  border-radius: 0;
+  position: relative;
+}
+#shiri .sh-date span {
+  height: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  line-height: 1;
+}
+#shiri .sh-date.out {
+  color: var(--faint);
+}
+#shiri .sh-date.active {
+  background: var(--ice);
+  color: var(--blue);
+  font-weight: 500;
+}
+#shiri .sh-date:is(:nth-child(7n + 1), .single) {
+  border-radius: 20px 0 0 20px;
+}
+#shiri .sh-date:nth-child(7n) {
+  border-radius: 0 20px 20px 0;
+}
+#shiri .sh-date.single {
+  border-radius: 20px;
+}
+#shiri .sh-date:hover span {
+  background: var(--hover);
+}
+#shiri .sh-date.now span,
+#shiri .sh-dayhead.now strong,
+#shiri .sh-monthdate.now {
+  color: white;
+  background: var(--bluefill);
+  font-weight: 600;
+}
+#shiri .sh-zone {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(12px, 1.2cqi, 19px);
+}
+#shiri .sh-zone h2,
+#shiri .sh-zonehead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+#shiri .sh-zonehead {
+  margin: 0 0 8px;
+}
+#shiri .sh-zonehead .si {
+  color: var(--sub);
+}
+#shiri .sh-badge {
+  background: light-dark(#e8ebf1, #343841);
+  font-size: 11px;
+  color: var(--sub);
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 1px 5px;
+  min-width: 18px;
+  text-align: center;
+}
+#shiri .sh-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-radius: 10px;
+  padding-bottom: 9px;
+  min-height: 40px;
+}
+#shiri .sh-loose {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px #17213208;
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 11px;
+  min-height: clamp(40px, 3.5cqi, 50px);
+  gap: 8px;
+}
+#shiri [data-move],
+#shiri [data-move] button:not(.sh-check) {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-drag: none;
+}
+#shiri .sh-loose .grip {
+  width: 15px;
+  color: var(--faint);
+  margin-left: auto;
+}
+#shiri .sh-loose button {
+  text-align: left;
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 500;
+  flex: 1;
+  padding: 9px 0;
+}
+#shiri .sh-loose:hover {
+  border-color: color-mix(in srgb, var(--color) 50%, var(--line));
+  box-shadow: 0 3px 8px #112f600d;
+}
+#shiri .sh-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color);
+}
+#shiri .sh-kind {
+  width: 100%;
+  font-weight: 500;
+  min-height: 38px;
+  gap: 9px;
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 14px;
+}
+#shiri .sh-kind .si:last-child {
+  width: 14px;
+  color: var(--faint);
+}
+#shiri .sh-kind .sh-badge {
+  margin-left: auto;
+}
+#shiri .sh-links {
+  padding: 0 0 11px;
+}
+#shiri .sh-links .sh-kind:first-child .si:first-child {
+  color: light-dark(#e8902d, #fab85d);
+}
+#shiri .sh-links .sh-kind:last-child .si:first-child {
+  color: light-dark(#8461d6, #bda0ff);
+}
+#shiri .sh-tags {
+  margin-top: auto;
+}
+#shiri .sh-tag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 6px;
+  margin-top: 7px;
+}
+#shiri .sh-category {
+  font-size: 12px;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 6px 4px;
+  color: var(--sub);
+}
+#shiri .sh-category.picked {
+  box-shadow: 0 0 0 1px var(--color) inset;
+  color: var(--ink);
+  background: var(--paper);
+}
+#shiri .sh-category .si {
+  width: 13px;
+  height: 13px;
+  color: var(--color);
+}
+#shiri .sh-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  container: workview / inline-size;
+}
+#shiri .sh-toolbar {
+  min-height: var(--bar);
+  padding: 12px clamp(15px, 2.3cqi, 30px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+#shiri .sh-toolbar h1 {
+  font-size: clamp(20px, 2.35cqi, 26px);
+  font-weight: 640;
+  letter-spacing: -0.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+#shiri .sh-weekno {
+  font-size: 12px;
+  color: var(--sub);
+  white-space: nowrap;
+}
+#shiri .sh-controls,
+#shiri .sh-navigation,
+#shiri .sh-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#shiri .sh-controls {
+  margin-left: auto;
+  gap: 16px;
+}
+#shiri .sh-navigation {
+  margin-left: 6px;
+  gap: 3px;
+}
+#shiri .sh-navigation .sh-icon {
+  color: var(--ink);
+  width: 25px;
+}
+#shiri .sh-switch {
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--soft);
+  gap: 1px;
+}
+#shiri .sh-switch button {
+  font-weight: 500;
+  color: var(--sub);
+  font-size: 13px;
+  padding: 0 15px;
+  height: 27px;
+}
+#shiri .sh-switch button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    0 1px 3px #15203122,
+    0 0 0 0.5px #00000009;
+}
+#shiri .sh-action,
+#shiri .sh-primary,
+#shiri .sh-softbtn {
+  min-height: 33px;
+  border-radius: 9px;
+  padding: 6px 13px;
+  font-weight: 500;
+  font-size: 13px;
+}
+#shiri .sh-action {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 1px 2px #24365e06;
+}
+#shiri .sh-primary {
+  background: var(--bluefill);
+  color: #fff;
+  box-shadow: 0 1px 3px #2158aa19;
+}
+#shiri .sh-primary:hover {
+  background: light-dark(#195bdb, #417bfd);
+}
+#shiri .sh-softbtn {
+  background: var(--wash);
+  color: var(--blue);
+}
+#shiri .sh-softbtn:hover {
+  background: var(--ice);
+}
+#shiri .sh-filter {
+  padding: 6px 15px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  background: var(--rail);
+}
+#shiri .sh-filter button,
+#shiri .sh-txt {
+  color: var(--blue);
+  font-size: 12px;
+}
+#shiri .sh-filter button {
+  margin-left: auto;
+}
+#shiri .sh-txt:hover {
+  text-decoration: underline;
+}
+#shiri .sh-table {
+  display: grid;
+  grid-template-columns: clamp(50px, 6.6cqi, 75px) repeat(7, minmax(0, 1fr));
+  grid-template-rows: max-content repeat(3, minmax(var(--row), auto));
+  flex: 1;
+}
+#shiri .sh-dayhead {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: var(--sub);
+  font-size: 12px;
+  padding: 12px 0 11px;
+  min-height: clamp(74px, 8.6cqi, 94px);
+  gap: 4px;
+  border-radius: 0;
+}
+#shiri .sh-dayhead strong {
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  letter-spacing: -0.5px;
+  font-weight: 500;
+  width: 34px;
+  height: 34px;
+  line-height: 1;
+  border-radius: 50%;
+  color: var(--ink);
+}
+#shiri .sh-dayhead:not(.now):hover strong,
+#shiri .sh-monthdate:not(.now):hover {
+  background: var(--soft);
+}
+#shiri .sh-dayhead.now {
+  color: var(--blue);
+  background: var(--wash);
+  font-weight: 600;
+}
+#shiri .sh-dayhead.end:not(.now) strong,
+#shiri .sh-monthcell.out {
+  color: var(--faint);
+}
+#shiri .sh-period {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--sub);
+  border-top: 1px solid var(--line);
+}
+#shiri .sh-period .si {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.7;
+}
+#shiri .sh-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: clamp(5px, 0.77cqi, 10px);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+#shiri .sh-slot.now {
+  background: var(--wash);
+}
+#shiri .sh-addzone {
+  display: flex;
+  min-height: 14px;
+  align-items: center;
+  justify-content: center;
+  flex: auto;
+  width: 100%;
+  opacity: 0;
+  color: var(--blue);
+  background: color-mix(in srgb, var(--ice) 50%, transparent);
+}
+#shiri .sh-addzone:hover,
+#shiri .sh-addzone:focus-visible {
+  opacity: 1;
+}
+#shiri .sh-addzone .si {
+  width: 16px;
+  height: 16px;
+}
+#shiri .sh-slot:has(> .sh-event:nth-child(2)) .sh-addzone {
+  position: absolute;
+  height: 16px;
+  min-height: 16px;
+  width: 26px;
+  bottom: 1px;
+  left: calc(50% - 13px);
+  background: var(--paper);
+  box-shadow: 0 1px 3px #0002;
+}
+#shiri .sh-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  position: relative;
+  flex: none;
+  padding: 9px 9px 9px 11px;
+  gap: 7px 0;
+  background: var(--tint);
+  color: var(--deep);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+#shiri .sh-event:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--color);
+}
+#shiri .sh-event:hover {
+  box-shadow:
+    0 2px 6px #20355a13,
+    0 0 0 1px color-mix(in srgb, var(--color) 30%, transparent) inset;
+}
+#shiri .sh-event-title {
+  display: block;
+  text-align: left;
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: clamp(14px, 1.5cqi, 15px);
+  font-weight: 600;
+  grid-column: 1 / -1;
+  line-height: 1.4;
+}
+#shiri .sh-event-title:after,
+#shiri .sh-loose button:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+#shiri .sh-loose {
+  position: relative;
+}
+#shiri .sh-meta {
+  font-size: 12px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--deep) 83%, var(--color));
+  overflow-wrap: anywhere;
+}
+#shiri .sh-meta .si {
+  height: 13px;
+  width: 13px;
+}
+#shiri .sh-check {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  margin: -3px -4px -3px -2px;
+  z-index: 1;
+}
+#shiri .sh-check span {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.3px color-mix(in srgb, var(--color) 83%, var(--deep));
+}
+#shiri .sh-check:hover span,
+#shiri .done .sh-check span {
+  background: var(--color);
+}
+#shiri .sh-check .si {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+  color: transparent;
+}
+#shiri .sh-check:hover .si,
+#shiri .done .sh-check .si {
+  color: white;
+}
+#shiri .done .sh-event-title,
+#shiri .sh-tiny.done span {
+  opacity: 0.9;
+  font-weight: 500;
+}
+#shiri .done .sh-meta {
+  opacity: 0.95;
+}
+#shiri .sh-event.done {
+  background: color-mix(in srgb, var(--tint) 84%, var(--paper));
+}
+#shiri .sh-event.done:before {
+  opacity: 0.83;
+}
+#shiri .sh-foot {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.1cqi, 26px);
+  padding: 13px clamp(14px, 2.2cqi, 30px);
+  border-top: 1px solid var(--line);
+  min-height: 76px;
+  font-size: 13px;
+}
+#shiri .sh-foot h2 {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#shiri .sh-foot h2 .si {
+  color: var(--sub);
+}
+#shiri .sh-div {
+  height: 23px;
+  width: 1px;
+  background: var(--line);
+  flex: none;
+}
+#shiri .sh-rem {
+  gap: 9px;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.4;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#shiri .sh-rem:hover {
+  color: var(--blue);
+}
+#shiri .sh-label {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-weight: 500;
+  background: light-dark(#fff1dc, #513319);
+  color: var(--warn);
+}
+#shiri .sh-label.goal {
+  background: light-dark(#efeaff, #382e54);
+  color: light-dark(#6c49bd, #c8adff);
+}
+#shiri .sh-label.late {
+  background: var(--rose);
+  color: var(--bad);
+}
+#shiri .sh-label .si {
+  width: 13px;
+  height: 13px;
+}
+#shiri .sh-foot .sh-txt {
+  margin-left: auto;
+  gap: 3px;
+  color: var(--sub);
+}
+#shiri .sh-foot .sh-txt .si {
+  width: 14px;
+}
+#shiri .sh-reminders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 1;
+  min-width: 0;
+  gap: 8px 15px;
+}
+#shiri .sh-reminders .sh-rem {
+  justify-content: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  width: fit-content;
+}
+#shiri .sh-reminders .sh-rem > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#shiri .sh-reminders .sh-rem:only-child {
+  grid-column: 1 / -1;
+}
+#shiri .sh-reminders .sh-rem:has(.sh-label.goal) .sh-label {
+  min-width: 76px;
+  justify-content: center;
+}
+#shiri .si.sh-memo-icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-left: 4px;
+  opacity: 0.85;
+}
+#shiri .sh-loose .sh-memo-icon {
+  margin: 0;
+  color: var(--sub);
+}
+#shiri .sh-tiny .sh-memo-icon {
+  width: 12px;
+  height: 12px;
+}
+#shiri .sh-memo {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+#shiri .sh-memo h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 500;
+}
+#shiri .sh-memo h3 .si {
+  width: 14px;
+  height: 14px;
+}
+#shiri .sh-memo p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-size: 14px;
+}
+#shiri .sh-memo .sh-txt {
+  margin-left: auto;
+}
+@container workview (min-width:1000px) {
+  #shiri .sh-reminders:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+#shiri .sh-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(92px, auto);
+  grid-template-rows: max-content;
+  flex: 1;
+}
+#shiri .sh-monthwd {
+  text-align: center;
+  color: var(--sub);
+  font-size: 12px;
+  padding: 11px 0;
+}
+#shiri .sh-monthcell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+#shiri .sh-monthcell:nth-child(7n + 1) {
+  border-left: 0;
+}
+#shiri .sh-monthcell.out {
+  background: var(--rail);
+}
+#shiri .sh-monthcell.now {
+  background: var(--wash);
+}
+#shiri .sh-monthdate {
+  align-self: flex-start;
+  font-size: 13px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  margin-bottom: 1px;
+}
+#shiri .sh-tiny {
+  border-radius: 5px;
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--deep);
+  background: var(--tint);
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#shiri .sh-tiny .si {
+  width: 12px;
+  height: 12px;
+}
+#shiri .sh-monthcell .sh-addzone {
+  min-height: 10px;
+}
+#shiri .sh-single {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#shiri .sh-single-row {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  flex: 1;
+}
+#shiri .sh-single-row .sh-period {
+  border: 0;
+}
+#shiri .sh-single-row .sh-slot {
+  padding: 12px;
+  min-height: 140px;
+  border: 0;
+}
+#shiri .sh-single-row + .sh-single-row {
+  border-top: 1px solid var(--line);
+}
+#shiri .sh-single-row .sh-event {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  padding: 13px;
+}
+#shiri .sh-single-row .sh-event-title {
+  grid-column: auto;
+}
+#shiri .sh-single-rem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 18px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+#shiri .sh-single-rem .sh-rem {
+  padding: 4px;
+}
+#shiri .sh-drop {
+  background: var(--ice) !important;
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+  border-radius: 8px;
+}
+#shiri .sh-source {
+  opacity: 0.35;
+}
+#shiri .sh-copy {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0.96;
+  transform: rotate(-3deg);
+  box-shadow: 0 8px 22px #1f36632a;
+  min-width: 85px;
+}
+#shiri .sh-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: #17243c35;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(25px, 7cqi, 95px) 14px 18px;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+#shiri .sh-panel {
+  width: min(100%, 430px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 22px;
+  border-radius: 19px;
+  box-shadow:
+    0 24px 85px #14254128,
+    0 3px 14px #0d173517;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+#shiri .sh-panel h2,
+#shiri .sh-panel h3 {
+  font-weight: 600;
+}
+#shiri .sh-panel h2 {
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#shiri .sh-panel h3 {
+  font-size: 14px;
+}
+#shiri .sh-panel header,
+#shiri .sh-panel footer,
+#shiri .sh-pair {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#shiri .sh-panel header .sh-icon {
+  margin-left: auto;
+}
+#shiri .sh-panel footer {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  flex-wrap: wrap;
+}
+#shiri .sh-panel .sh-type {
+  display: flex;
+}
+#shiri .sh-type button {
+  flex: 1;
+  padding: 0 4px;
+  height: 31px;
+}
+#shiri .sh-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+#shiri .sh-pair > * {
+  flex: 1;
+  min-width: 0;
+}
+#shiri .sh-pair > *:not(label) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+}
+#shiri .sh-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--sub);
+}
+#shiri .sh-panel :is(input, select, textarea) {
+  appearance: auto;
+  display: block;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--ink);
+  height: 37px;
+  line-height: 1.3;
+  padding: 5px 9px;
+  max-width: 100%;
+  width: 100%;
+}
+#shiri .sh-panel :is(input, textarea):focus {
+  border-color: var(--blue);
+  outline: 2px solid var(--ice);
+}
+#shiri .sh-panel textarea {
+  resize: vertical;
+  padding: 8px 10px;
+  line-height: 1.5;
+  height: 62px;
+  min-height: 60px;
+}
+#shiri .sh-panel:has([name='due']) {
+  gap: 12px;
+  padding-block: 16px;
+}
+#shiri .sh-panel:has([name='due']) .sh-fields {
+  gap: 10px;
+}
+#shiri .sh-panel .sh-fieldname {
+  font-weight: 500;
+  font-size: 16px;
+  height: 42px;
+}
+#shiri .sh-panel .sh-action.danger {
+  color: var(--bad);
+  border: 0;
+  box-shadow: none;
+  padding-left: 0;
+}
+#shiri .sh-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#shiri .sh-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 11px 8px;
+  border-radius: 9px;
+  gap: 11px;
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+}
+#shiri .sh-item + .sh-item {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+#shiri .sh-item b {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#shiri .sh-item > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+#shiri .sh-item small,
+#shiri .sh-note {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+  line-height: 1.6;
+}
+#shiri .sh-item small {
+  margin-top: 3px;
+}
+#shiri .sh-light {
+  border-radius: 12px;
+  background: var(--rail);
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#shiri .sh-light > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+#shiri .sh-light > div > span:first-child {
+  color: var(--sub);
+}
+#shiri .sh-light b {
+  font-weight: 550;
+}
+#shiri .sh-toast {
+  display: flex;
+  max-width: 94%;
+  width: max-content;
+  gap: 18px;
+  align-items: center;
+  background: light-dark(#242e40, #e6ebf5);
+  color: light-dark(#fff, #111a29);
+  font-size: 13px;
+  padding: 12px 17px;
+  line-height: 1.5;
+  border-radius: 12px;
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  box-shadow: 0 6px 25px #12214022;
+  overflow-wrap: anywhere;
+}
+#shiri .sh-toast button {
+  font-weight: 600;
+  color: light-dark(#a8caff, #2755b0);
+}
+#shiri .sh-phone,
+#shiri .sh-short,
+#shiri .sh-miniweek {
+  display: none;
+}
+#shiri .sh-empty {
+  text-align: center;
+  color: var(--sub);
+  font-size: 13px;
+  padding: 15px 2px;
+}
+#shiri .sh-overdue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--rose);
+  color: var(--bad);
+  font-size: 12px;
+}
+#shiri .sh-overdue button {
+  color: inherit;
+}
+#shiri .sh-options {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#shiri .sh-options button {
+  font-size: 12px;
+}
+#shiri .sh-error {
+  font-size: 12px;
+  color: var(--bad);
+}
+#shiri .sh-board.noclock .sh-mini {
+  display: none;
+}
+#shiri .sh-board.noclock .sh-tags {
+  margin-top: 10px;
+}
+#shiri .sh-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--sub);
+}
+#shiri .sh-panel .sh-summary {
+  margin-top: -5px;
+}
+#shiri .sh-main .sh-slot:has(> .sh-event:nth-child(2)) {
+  padding-bottom: 14px;
+}
+#shiri .sh-quote {
+  padding: 13px 15px;
+  line-height: 1.65;
+  background: var(--wash);
+  border-radius: 14px 14px 3px 14px;
+  font-size: 14px;
+}
+#shiri .sh-panel .sh-proposal {
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  min-height: 56px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+#shiri .sh-proposal:last-child {
+  border-bottom: 0;
+}
+#shiri .sh-proposal > input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--bluefill);
+}
+#shiri .sh-proposal > span {
+  flex: 1;
+  min-width: 0;
+}
+#shiri .sh-proposal b {
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 14px;
+}
+#shiri .sh-proposal small {
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
+}
+#shiri .sh-proposal > .si {
+  color: var(--blue);
+  margin-right: 4px;
+}
+#shiri .sh-tiny span {
+  text-wrap: balance;
+}
+@container workview (max-width:880px) {
+  #shiri .sh-toolbar {
+    gap: 8px;
+  }
+  #shiri .sh-controls {
+    gap: 10px;
+  }
+  #shiri .sh-navigation {
+    margin-left: 3px;
+  }
+  #shiri .sh-event {
+    padding: 8px 7px 8px 9px;
+  }
+  #shiri .sh-meta {
+    font-size: 11px;
+    gap: 3px;
+  }
+  #shiri .sh-meta .si {
+    width: 12px;
+  }
+  #shiri .sh-dayhead strong {
+    font-size: 20px;
+    width: 32px;
+    height: 32px;
+  }
+  #shiri .sh-foot {
+    gap: 13px;
+  }
+  #shiri .sh-rem {
+    gap: 6px;
+    font-size: 12px;
+  }
+  #shiri .sh-switch button {
+    padding: 0 12px;
+  }
+}
+@container workview (max-width:720px) {
+  #shiri .sh-toolbar {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  #shiri .sh-toolbar h1 {
+    font-size: 18px;
+  }
+  #shiri .sh-weekno,
+  #shiri .sh-foot .sh-div {
+    display: none;
+  }
+  #shiri .sh-switch button {
+    padding: 0 9px;
+  }
+  #shiri .sh-table {
+    grid-template-columns: 39px repeat(7, minmax(0, 1fr));
+  }
+  #shiri .sh-slot {
+    padding: 4px;
+  }
+  #shiri .sh-event {
+    padding: 7px 5px 7px 7px;
+  }
+  #shiri .sh-event-title {
+    font-size: 13px;
+  }
+  #shiri .sh-event:before {
+    width: 2px;
+  }
+  #shiri .sh-meta .si {
+    display: none;
+  }
+  #shiri .sh-foot {
+    flex-wrap: wrap;
+  }
+  #shiri .sh-reminders {
+    gap: 8px 10px;
+  }
+  #shiri .sh-period {
+    font-size: 11px;
+    gap: 5px;
+  }
+  #shiri .sh-label {
+    padding: 3px 5px;
+    font-size: 11px;
+  }
+}
+@container shiri (max-width:895px) {
+  #shiri .sh-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #shiri .sh-aside {
+    display: none;
+  }
+  #shiri .sh-phone {
+    display: flex;
+  }
+  #shiri .sh-phonebar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--rail);
+    flex-wrap: wrap;
+  }
+  #shiri .sh-phonebar .sh-kind {
+    min-height: 25px;
+    width: auto;
+    gap: 5px;
+    font-size: 12px;
+  }
+  #shiri .sh-phonebar .sh-kind .si:last-child,
+  #shiri .sh-panes {
+    display: none;
+  }
+  #shiri .sh-phonebar .sh-queue {
+    flex-flow: row wrap;
+    gap: 6px;
+    min-height: 0;
+    padding: 0;
+  }
+  #shiri .sh-phonebar .sh-loose {
+    min-height: 32px;
+    gap: 6px;
+    padding: 0 6px;
+  }
+  #shiri .sh-phonebar .sh-loose button {
+    font-size: 12px;
+    padding: 6px 0;
+  }
+  #shiri .sh-phonebar .sh-loose .grip {
+    width: 12px;
+  }
+  #shiri .sh-phonebar .sh-zonehead {
+    margin: 0;
+  }
+  #shiri .sh-phonebar .sh-zonehead h2 {
+    font-size: 12px;
+    gap: 5px;
+  }
+  #shiri .sh-phonebar .sh-zonehead .sh-icon {
+    display: none;
+  }
+  #shiri .sh-mobile-links {
+    gap: 13px;
+    display: flex;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+}
+@container workview (max-width:604px) {
+  #shiri .sh-toolbar {
+    min-height: 0;
+    gap: 9px;
+    padding: 12px;
+  }
+  #shiri .sh-navigation {
+    margin-left: auto;
+  }
+  #shiri .sh-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #shiri .sh-controls .sh-switch button {
+    padding: 0 16px;
+  }
+  #shiri .sh-foot {
+    gap: 9px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  #shiri .sh-foot h2 {
+    font-size: 12px;
+  }
+  #shiri .sh-foot .sh-txt {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #shiri .sh-reminders {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #shiri .sh-rem {
+    grid-column: 1 / -1;
+    justify-self: flex-start;
+  }
+  #shiri .sh-phonebar {
+    gap: 8px;
+  }
+  #shiri .sh-mobile-links {
+    margin: 0;
+  }
+  #shiri .sh-table {
+    display: none;
+  }
+  #shiri .sh-miniweek {
+    display: flex;
+    flex-direction: column;
+  }
+  #shiri .sh-listday {
+    display: grid;
+    grid-template-columns: 54px repeat(3, minmax(0, 1fr));
+  }
+  #shiri .sh-listday .sh-dayhead {
+    min-height: 70px;
+    border-top: 1px solid var(--line);
+  }
+  #shiri .sh-listday .sh-dayhead strong {
+    width: 27px;
+    height: 27px;
+    font-size: 17px;
+  }
+  #shiri .sh-listday .sh-slot {
+    min-height: 76px;
+    justify-content: center;
+  }
+  #shiri .sh-listday .sh-period {
+    flex-direction: row;
+    padding: 9px 0;
+  }
+  #shiri .sh-listday .sh-period .si {
+    width: 16px;
+    height: 16px;
+  }
+  #shiri .sh-monthcell {
+    padding: 4px 2px;
+    min-height: 56px;
+    align-items: center;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+  #shiri .sh-monthdate {
+    flex: 0 0 100%;
+    height: 30px;
+    border-radius: 8px;
+  }
+  #shiri .sh-month {
+    grid-auto-rows: minmax(68px, auto);
+  }
+  #shiri .sh-monthcell .sh-tiny {
+    width: 8px;
+    height: 8px;
+    background: var(--color);
+    border-radius: 100%;
+    padding: 0;
+  }
+  #shiri .sh-monthcell .sh-tiny > * {
+    display: none;
+  }
+  #shiri .sh-monthcell .sh-addzone {
+    display: none;
+  }
+  #shiri .sh-single-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  #shiri .sh-single-row .sh-event {
+    padding: 11px 9px;
+    gap: 8px;
+  }
+  #shiri .sh-panel {
+    padding: 16px;
+    gap: 13px;
+  }
+  #shiri .sh-pair {
+    flex-wrap: wrap;
+  }
+  #shiri .sh-pair > * {
+    flex-basis: 100px;
+  }
+  #shiri .sh-item {
+    gap: 6px;
+    padding: 9px 3px;
+  }
+  #shiri .sh-item small {
+    font-size: 11px;
+  }
+  #shiri .sh-panel label {
+    min-width: 0;
+  }
+  #shiri .sh-panel input {
+    padding: 5px;
+  }
+  #shiri .sh-summary {
+    flex-wrap: wrap;
+  }
+}
+@container workview (max-width:380px) {
+  #shiri .sh-listday {
+    grid-template-columns: 41px repeat(3, minmax(0, 1fr));
+  }
+  #shiri .sh-listday .sh-event-title {
+    font-size: 12px;
+  }
+  #shiri .sh-listday .sh-event {
+    padding: 6px 4px 6px 6px;
+  }
+  #shiri .sh-listday .sh-slot {
+    padding: 3px;
+  }
+  #shiri .sh-check {
+    margin-right: -2px;
+  }
+  #shiri .sh-panel .sh-pair {
+    gap: 5px;
+  }
+  #shiri .sh-panel .sh-action {
+    padding: 6px 8px;
+  }
+}
+@media (pointer: coarse) {
+  #shiri [data-move],
+  #shiri [data-move] button:not(.sh-check) {
+    touch-action: pan-y;
+  }
+  #shiri .sh-panel :is(select, input, textarea) {
+    font-size: 16px;
+  }
+  #shiri .sh-action,
+  #shiri .sh-primary,
+  #shiri .sh-icon,
+  #shiri .sh-switch button {
+    min-height: 40px;
+  }
+  #shiri .sh-check {
+    width: 27px;
+    height: 28px;
+  }
+}
+
+/* Desktop shell, keyboard navigation and backup panels. */
+html,
+body {
+  margin: 0;
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+}
+#problem:not([hidden]) {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  font:
+    14px/1.5 -apple-system,
+    sans-serif;
+  background: light-dark(#fff1d6, #553d1e);
+  padding: 10px 18px;
+}
+#shiri .sh-window {
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+#shiri .sh-board {
+  min-height: 100vh;
+}
+#shiri .sh-main {
+  min-height: 100vh;
+}
+#shiri .sh-overlay {
+  position: fixed;
+  overflow: auto;
+  padding: 22px 13px;
+  overscroll-behavior: contain;
+}
+#shiri .sh-panel {
+  margin: auto;
+  flex: none;
+}
+#shiri .sh-toast {
+  position: fixed;
+}
+#shiri .sh-panel input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--bluefill);
+}
+#shiri .sh-names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+#shiri .sh-names label,
+#shiri .sh-setting label {
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--ink);
+}
+#shiri .sh-setting {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+#shiri .sh-setting input[type='time'] {
+  width: 118px;
+}
+#shiri .sh-add-task {
+  min-height: 42px;
+  border: 1px dashed color-mix(in srgb, var(--sub) 34%, transparent);
+  font-size: 13px;
+  color: var(--sub);
+}
+#shiri .sh-add-task:hover {
+  color: var(--blue);
+  background: var(--wash);
+}
+#shiri .sh-recover {
+  padding: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-direction: column;
+}
+#shiri .sh-notification-hint {
+  font-size: 13px;
+  color: var(--warn);
+  padding: 10px 18px;
+}
+#shiri .sh-category {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#shiri .sh-links .sh-kind:nth-child(2) .si:first-child {
+  color: light-dark(#8050cf, #bda0ff);
+}
+#shiri .sh-links .sh-kind:last-child .si:first-child {
+  color: var(--sub);
+}
+#shiri .sh-fieldname,
+#shiri .sh-memo p {
+  user-select: text;
+  -webkit-user-select: text;
+}
+#shiri #sh-lines {
+  min-height: 116px;
+  white-space: pre-wrap;
+}
+#shiri .sh-proposal {
+  overflow-wrap: anywhere;
+}
+#shiri .sh-foot {
+  position: relative;
+  background: var(--paper);
+}
+#shiri .sh-loose {
+  flex: none;
+}
+#shiri .sh-queue {
+  max-height: 38vh;
+  overflow-y: auto;
+}
+#shiri .sh-slot:empty {
+  min-height: 60px;
+}
+#shiri .sh-slot:hover .sh-addzone {
+  opacity: 1;
+}
+#shiri .sh-addzone {
+  transition: opacity 0.12s ease-out;
+}
+#shiri .sh-toolbar .sh-icon {
+  flex: none;
+}
+#shiri .sh-dayhead,
+#shiri .sh-table > div:first-child {
+  background-color: var(--paper);
+}
+#shiri .sh-dayhead.now {
+  background-color: var(--wash);
+}
+#shiri .sh-monthcell .sh-tiny {
+  overflow-wrap: anywhere;
+}
+#shiri .sh-monthcell .sh-tiny span {
+  min-width: 0;
+}
+#shiri .sh-period {
+  font-size: 13px;
+}
+#shiri .sh-queue.sh-drop {
+  min-height: 55px;
+}
+@container workview (min-width:605px) {
+  #shiri .sh-table {
+    grid-template-rows: max-content repeat(3, minmax(128px, auto));
+  }
+}
+@container workview (max-width:765px) {
+  #shiri .sh-controls {
+    gap: 5px;
+  }
+  #shiri .sh-toolbar .sh-weekno {
+    display: none;
+  }
+}
+@container workview (max-width:604px) {
+  #shiri .sh-phonebar .sh-queue {
+    max-height: 154px;
+  }
+  #shiri .sh-period {
+    font-size: 11px;
+  }
+}

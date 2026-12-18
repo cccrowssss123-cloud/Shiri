@@ -1,0 +1,17 @@
+.DS_Store
+.build/
+dist/
+*.app/
+*.zip
+*设计稿*.html
+*.shiri
+*.local.json
+planner.json
+Backups/
+node_modules/
+.env
+.env.*
+*.json
+*.log
+*.p12
+*.key
