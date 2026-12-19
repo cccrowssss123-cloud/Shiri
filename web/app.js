@@ -953,11 +953,20 @@
           : btn('quick', icon('chat') + '快速排期', 'sh-txt')) +
         '<span class="sh-spacer"></span>' +
         btn('close', '取消', 'sh-action') +
-        btn('save', t.id ? '保存' : '创建任务', 'sh-primary') +
+        btn(
+          'save',
+          t.id ? '保存' : '创建任务',
+          'sh-primary',
+          '',
+          'title="⌘ + Enter 或 Ctrl + Enter" aria-keyshortcuts="Meta+Enter Control+Enter"',
+        ) +
         '</footer>',
       true,
     )
-    const fieldsEl = q('form', overlay).elements
+    const form = q('form', overlay)
+    // Validate only on an explicit save, never while confirming IME candidates.
+    form.noValidate = true
+    const fieldsEl = form.elements
     if (!wait) {
       fieldsEl.time.oninput = () => {
         if (fieldsEl.time.value) fieldsEl.slot.value = periodOf(fieldsEl.time.value)
@@ -1052,17 +1061,23 @@
       },
     )
   }
-  overlay.addEventListener('submit', (e) => {
-    e.preventDefault()
-    saveForm()
-  })
+  // An IME can finish composition before its Enter reaches the page. Plain
+  // Enter must stay native even then. Ignore the form's implicit submit too.
+  const composing = (e) => e.isComposing || e.keyCode === 229
+  overlay.addEventListener('submit', (e) => e.preventDefault())
   overlay.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.isComposing && e.target.id === 'sh-category-name') {
+    if (e.key !== 'Enter' || e.defaultPrevented || e.repeat || composing(e)) return
+    if (e.target.id === 'sh-category-name') {
       e.preventDefault()
       createCategory()
       return
     }
-    if (e.key === 'Enter' && !e.isComposing && e.target.name === 'name') {
+    if (
+      (e.target.name === 'name' || e.target.name === 'memo') &&
+      (e.metaKey || e.ctrlKey) &&
+      !e.altKey &&
+      !e.shiftKey
+    ) {
       e.preventDefault()
       saveForm()
     }
@@ -1715,6 +1730,7 @@
   window.addEventListener('pointercancel', () => stopDrag())
   window.addEventListener('blur', () => stopDrag())
   root.addEventListener('keydown', (e) => {
+    if (composing(e)) return
     if (e.key === 'Escape') {
       e.preventDefault()
       stopDrag()
