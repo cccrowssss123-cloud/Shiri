@@ -14,6 +14,7 @@
     plus: 'M12 5v14M5 12h14',
     x: 'M6 6l12 12M6 18 18 6',
     check: 'm5 12 4.5 4.5 9.5-10',
+    search: 'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0M16 16l5 5',
     clock: 'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M12 6.5V12l4 2.5',
     inbox:
       'M2.5 12.5 6 4.8c.2-.5.7-.8 1.3-.8h9.4c.6 0 1.1.3 1.3.8l3.5 7.7V18a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2zM2.5 12.5H8l2 3h4l2-3h5.5',
@@ -245,18 +246,22 @@
     )
   }
   function links() {
-    return ['wait', 'goal']
-      .map((k, i) =>
-        btn(
-          'list:' + k,
-          icon(i ? 'flag' : 'hour') +
-            (i ? '长期任务' : '等待反馈') +
-            badge(special(k).length) +
-            icon('right'),
-          'sh-kind',
-        ),
-      )
-      .join('')
+    const finishedToday = tasks.filter((t) => matches(t) && t.done && t.finished === today).length
+    return (
+      ['wait', 'goal']
+        .map((k, i) =>
+          btn(
+            'list:' + k,
+            icon(i ? 'flag' : 'hour') +
+              (i ? '长期任务' : '等待反馈') +
+              badge(special(k).length) +
+              icon('right'),
+            'sh-kind',
+          ),
+        )
+        .join('') +
+      btn('history', icon('check') + '已完成' + badge('今天 ' + finishedToday) + icon('right'), 'sh-kind')
+    )
   }
   function aside() {
     return (
@@ -270,11 +275,6 @@
       queue() +
       '</section><div class="sh-links">' +
       links() +
-      btn(
-        'history',
-        icon('check') + '已完成' + badge(tasks.filter((t) => matches(t) && t.done).length) + icon('right'),
-        'sh-kind',
-      ) +
       '</div><section class="sh-zone sh-tags"><div class="sh-category-head"><h2>我的分类</h2>' +
       ib('add-category', 'plus', '添加分类') +
       '</div><div class="sh-tag-grid">' +
@@ -614,6 +614,7 @@
       if (anchor === today) anchor = preview = now
       today = now
       paint()
+      if (q('.sh-history-body', overlay)) renderHistory()
     }
     reconcile()
   }
@@ -693,6 +694,7 @@
     surface.style.minHeight = ''
     board.inert = false
     back = null
+    archive = null
     if (popupTarget?.isConnected) popupTarget.focus({ preventScroll: true })
     popupTarget = null
   }
@@ -1223,46 +1225,165 @@
     refresh()
     notice('已更新设置')
   }
-  function historyPanel() {
-    const arr = tasks
-      .filter((t) => t.done && matches(t))
-      .reverse()
-      .sort((a, b) => (b.finished || '').localeCompare(a.finished || ''))
+  let archive = null
+  const completedOn = (t) =>
+    Shiri.validDate(t.finished) ? year(t.finished) + '年' + longDate(t.finished) : '日期未记录'
+  function historyPanel(restoreId) {
+    if (!restoreId) archive = { category: filter, query: '', month: '', page: 0 }
     panel(
       '已完成任务',
-      arr.length
-        ? '<div>' +
-            arr
-              .map((t) =>
-                btn(
-                  'archive:' + t.id,
-                  dot(t.p) +
-                    '<span><b>' +
-                    taskText(t) +
-                    '</b><small>' +
-                    projects[t.p] +
-                    ' · ' +
-                    (t.finished ? longDate(t.finished) : '已完成') +
-                    '</small></span>' +
-                    icon('right'),
-                  'sh-item',
-                ),
-              )
-              .join('') +
-            '</div>'
-        : '<div class="sh-empty">这里会保留已完成的任务。</div>',
+      '<div class="sh-history-filters"><div class="sh-history-find">' +
+        icon('search') +
+        '<input type="search" aria-label="搜索全部完成记录" placeholder="搜索所有月份的任务名或备注" value="' +
+        esc(archive.query) +
+        '"></div><select aria-label="筛选完成记录分类">' +
+        option(-1, archive.category, '全部分类') +
+        projects.map((n, i) => option(i, archive.category, n)).join('') +
+        '</select></div><div class="sh-history-body"></div>',
+    )
+    const search = q('.sh-history-find input')
+    search.oninput = () => {
+      archive.query = search.value
+      archive.page = 0
+      renderHistory()
+    }
+    const category = q('.sh-history-filters select')
+    category.onchange = () => {
+      archive.category = +category.value
+      archive.day = undefined
+      archive.page = 0
+      renderHistory()
+    }
+    renderHistory()
+    if (restoreId) {
+      q('.sh-history-list').scrollTop = archive.scroll
+      q('[data-act="archive:' + restoreId + '"]', overlay)?.focus({ preventScroll: true })
+    }
+  }
+
+  function historyRow(t, withDate) {
+    const kind = { task: '普通任务', goal: '长期任务', wait: '等待反馈' }[t.kind]
+    return btn(
+      'archive:' + t.id,
+      dot(t.p) +
+        '<span><b>' +
+        taskText(t) +
+        '</b><small>' +
+        projects[t.p] +
+        ' · ' +
+        (withDate ? completedOn(t) : kind) +
+        '</small></span>' +
+        icon('right'),
+      'sh-item',
     )
   }
+
+  function renderHistory(focusAction) {
+    const result = Shiri.completionHistory(tasks, today, archive)
+    const { months, selected, groups, expanded, count, pages, page, items } = result
+    const searching = !!archive.query.trim()
+    const monthly = !!archive.month
+    archive.page = page
+    if (!searching) archive.day = expanded
+    if (monthly && !searching && selected) archive.month = selected
+    const tabs = controls(
+      ['近 7 天', '按月归档'],
+      ['recent', 'months'],
+      monthly ? 'months' : 'recent',
+      'period',
+      'sh-type',
+    )
+    const monthPicker =
+      '<select aria-label="归档月份">' +
+      months
+        .map((m) => option(m, selected, m === 'undated' ? '日期未记录' : year(m) + '年' + month(m) + '月'))
+        .join('') +
+      '</select>'
+    const bar = searching
+      ? '<strong>全部月份</strong>' + btn('clear-search', '清除搜索', 'sh-txt')
+      : tabs + (monthly && months.length ? monthPicker : '')
+    const pager =
+      pages > 1
+        ? '<div class="sh-history-pages">' +
+          btn('history-page:-1', icon('left') + '上一页', 'sh-action', '', page ? '' : 'disabled') +
+          '<span>' +
+          (page + 1) +
+          ' / ' +
+          pages +
+          '</span>' +
+          btn(
+            'history-page:1',
+            '下一页' + icon('right'),
+            'sh-action',
+            '',
+            page + 1 < pages ? '' : 'disabled',
+          ) +
+          '</div>'
+        : ''
+    const rows = items.map((t) => historyRow(t, searching)).join('') + pager
+    const yesterday = shift(today, -1)
+    const days = groups
+      .map(({ date, count }) => {
+        const open = date === expanded
+        const title =
+          date === 'undated'
+            ? '日期未记录'
+            : (date === today ? '今天 · ' : date === yesterday ? '昨天 · ' : '') + longDate(date)
+        return (
+          btn(
+            'history-day:' + date,
+            icon('right') + title + '<span class="sh-spacer"></span>' + badge(count + ' 项'),
+            'sh-history-day',
+            '',
+            'aria-expanded="' + open + '"',
+          ) + (open ? '<div class="sh-history-items">' + rows + '</div>' : '')
+        )
+      })
+      .join('')
+    const empty = searching ? '没有匹配的完成记录' : monthly ? '暂无归档记录' : '近 7 天没有完成记录'
+    const body = q('.sh-history-body')
+    body.innerHTML =
+      '<div class="sh-history-bar">' +
+      bar +
+      '<span role="status">共 ' +
+      count +
+      ' 项</span></div>' +
+      '<div class="sh-history-list">' +
+      (count ? (searching ? rows : days) : '<div class="sh-empty">' + empty + '</div>') +
+      '</div>'
+    const picker = q('select', body)
+    if (picker)
+      picker.onchange = () => {
+        setHistoryPeriod(picker.value)
+        q('.sh-history-bar select')?.focus()
+      }
+    if (focusAction === 'results') {
+      q('.sh-history-list .sh-item')?.focus()
+    } else if (focusAction) {
+      const target = q('[data-act="' + focusAction + '"]', body)
+      if (target) {
+        target.focus({ preventScroll: true })
+        if (focusAction.startsWith('history-day:')) q('.sh-history-list').scrollTop = target.offsetTop
+      }
+    }
+  }
+  function setHistoryPeriod(month) {
+    archive.month = month
+    archive.day = undefined
+    archive.page = 0
+    renderHistory(month ? 'period:months' : 'period:recent')
+  }
   function archiveItem(t) {
+    archive.scroll = q('.sh-history-list').scrollTop
     panel(
       esc(t.name),
       '<div class="sh-light">' +
         row('分类', projects[t.p]) +
-        row('完成日期', t.finished ? longDate(t.finished) : '已完成') +
+        row('完成日期', completedOn(t)) +
         '</div>' +
         (t.memo ? '<div class="sh-memo"><h3>备注</h3><p>' + esc(t.memo) + '</p></div>' : '') +
         '<footer>' +
-        btn('history', '返回', 'sh-action') +
+        btn('history:' + t.id, '返回', 'sh-action') +
         btn('edit:' + t.id, '编辑', 'sh-action') +
         '<span class="sh-spacer"></span>' +
         btn('check:' + t.id, '恢复任务', 'sh-primary') +
@@ -1512,8 +1633,27 @@
         restoreBackup()
         return
       case 'history':
-        historyPanel()
+        historyPanel(id)
         return
+      case 'period':
+        setHistoryPeriod(id === 'months' ? 'latest' : '')
+        return
+      case 'history-day':
+        archive.day = archive.day === id ? '' : id
+        archive.page = 0
+        renderHistory(action)
+        return
+      case 'history-page':
+        archive.page += +id
+        renderHistory(archive.query.trim() ? 'results' : 'history-day:' + archive.day)
+        return
+      case 'clear-search': {
+        const search = q('.sh-history-find input')
+        search.value = ''
+        search.oninput()
+        search.focus()
+        return
+      }
       case 'archive':
         archiveItem(t)
         return
@@ -1737,7 +1877,7 @@
       dismiss()
     }
     if (e.key === 'Tab' && !overlay.hidden) {
-      const fields = [...overlay.querySelectorAll('button,input,select,textarea')],
+      const fields = [...overlay.querySelectorAll('button:not(:disabled),input,select,textarea')],
         a = fields[0],
         b = fields.at(-1)
       if (e.shiftKey && document.activeElement === a) {

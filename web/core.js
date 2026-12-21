@@ -51,6 +51,59 @@ const Shiri = (() => {
       .reverse()
       .sort((a, b) => key(a).localeCompare(key(b)))
   }
+  // Group by the day the user checked the task off, independent of schedule
+  // changes. Older backups can contain completed tasks without a finish date.
+  const completionDate = (t) => (validDate(t.finished) ? t.finished : 'undated')
+  function completionHistory(tasks, today, { category = -1, query = '', month = '', day, page = 0 } = {}) {
+    const needle = query.trim().toLowerCase()
+    const byDate = new Map()
+    for (let i = tasks.length - 1; i >= 0; i--) {
+      const t = tasks[i]
+      if (!t.done || (category >= 0 && t.p !== category)) continue
+      if (needle && !t.name.toLowerCase().includes(needle) && !t.memo?.toLowerCase().includes(needle))
+        continue
+      const date = completionDate(t)
+      if (!byDate.has(date)) byDate.set(date, [])
+      byDate.get(date).push(t)
+    }
+    const dates = [...byDate.keys()]
+      .filter((d) => d !== 'undated')
+      .sort()
+      .reverse()
+    if (byDate.has('undated')) dates.push('undated')
+    const months = [...new Set(dates.map((date) => date.slice(0, 7)))]
+    const selected = month && (months.includes(month) ? month : months[0] || '')
+    const start = shift(today, -6)
+    const groups = []
+    let rows = []
+    let count = 0
+    for (const date of dates) {
+      const list = byDate.get(date)
+      if (needle) {
+        // Search all months, including tasks without a recorded date.
+        for (const t of list) rows.push(t)
+      } else {
+        if (month ? date.slice(0, 7) !== selected : date < start || date > today) continue
+        groups.push({ date, count: list.length })
+      }
+      count += list.length
+    }
+    const expanded = day === '' ? '' : (groups.find((g) => g.date === day)?.date ?? groups[0]?.date)
+    if (!needle) rows = byDate.get(expanded) || []
+    const size = 20
+    const pages = Math.ceil(rows.length / size)
+    const current = Math.max(0, Math.min(page, pages - 1))
+    return {
+      months,
+      selected,
+      groups,
+      expanded,
+      count,
+      pages,
+      page: current,
+      items: rows.slice(current * size, (current + 1) * size),
+    }
+  }
   const projectNameLimit = 24
   function validProjects(names) {
     return (
@@ -241,6 +294,8 @@ const Shiri = (() => {
     decode,
     alarms,
     reminderList,
+    completionDate,
+    completionHistory,
     inQueue,
     parseLine,
   }

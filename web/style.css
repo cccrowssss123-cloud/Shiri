@@ -1790,3 +1790,121 @@ body {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* Keep history controls in view while scrolling through a busy day. */
+#shiri .sh-panel:has(.sh-history-body) {
+  width: min(100%, 520px);
+  gap: 14px;
+}
+#shiri .sh-history-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  gap: 10px;
+}
+#shiri .sh-history-find {
+  position: relative;
+}
+#shiri .sh-history-find .si {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  pointer-events: none;
+  color: var(--faint);
+}
+#shiri .sh-history-find input {
+  appearance: none;
+  padding-left: 34px;
+  background: var(--rail);
+}
+#shiri .sh-history-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+#shiri .sh-history-bar,
+#shiri .sh-history-pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--sub);
+  font-size: 13px;
+  min-height: 33px;
+}
+#shiri .sh-history-bar [role='status'] {
+  margin-left: auto;
+  font-size: 12px;
+}
+#shiri .sh-history-bar select {
+  width: auto;
+  height: 33px;
+  font-size: 13px;
+}
+#shiri .sh-history-bar .sh-switch button {
+  padding: 0 12px;
+  flex: auto;
+}
+#shiri .sh-history-list {
+  position: relative;
+  max-height: clamp(150px, calc(100dvh - 244px), 480px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  margin: -3px;
+}
+#shiri .sh-history-day {
+  width: 100%;
+  padding: 10px 12px 10px 8px;
+  gap: 7px;
+  font-weight: 550;
+  font-size: 13px;
+  background: var(--rail);
+}
+#shiri .sh-history-day:not(:first-child) {
+  margin-top: 6px;
+}
+#shiri .sh-history-day:hover {
+  background: var(--hover);
+}
+#shiri .sh-history-day .si {
+  width: 15px;
+  height: 15px;
+}
+#shiri .sh-history-day[aria-expanded='true'] {
+  color: var(--blue);
+  background: var(--wash);
+}
+#shiri .sh-history-day[aria-expanded='true'] .si {
+  transform: rotate(90deg);
+}
+#shiri .sh-history-day[aria-expanded='true'] .sh-badge {
+  color: var(--blue);
+  background: var(--ice);
+}
+#shiri .sh-history-list .sh-item {
+  padding: 8px 12px;
+}
+#shiri .sh-history-list .sh-item small,
+#shiri .sh-light b {
+  overflow-wrap: anywhere;
+}
+#shiri .sh-history-list .sh-item > .si {
+  color: var(--faint);
+  width: 14px;
+}
+#shiri .sh-history-pages {
+  justify-content: center;
+  margin: 8px 0;
+  gap: 14px;
+}
+@container shiri (max-width: 485px) {
+  #shiri .sh-history-filters {
+    grid-template-columns: 1fr;
+  }
+  #shiri .sh-history-bar .sh-switch:has(+ select) {
+    width: 100%;
+  }
+  #shiri .sh-history-list {
+    max-height: max(160px, calc(100dvh - 310px));
+  }
+}
