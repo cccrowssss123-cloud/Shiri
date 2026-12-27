@@ -915,13 +915,46 @@
   opacity: 0.35;
 }
 #shiri .sh-copy {
-  position: absolute;
+  position: fixed;
   z-index: 20;
   pointer-events: none;
   opacity: 0.96;
   transform: rotate(-3deg);
   box-shadow: 0 8px 22px #1f36632a;
   min-width: 85px;
+}
+#shiri .sh-turn {
+  position: fixed;
+  z-index: 21;
+  pointer-events: none;
+  overflow: hidden;
+  max-width: calc(100vw - 24px);
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 550;
+  color: #fff;
+  background: var(--bluefill);
+  box-shadow: 0 4px 18px #14254129;
+}
+#shiri .sh-turn:not(.turned)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #fff9;
+  transform-origin: left;
+  animation: sh-turn-progress var(--delay) linear;
+}
+@keyframes sh-turn-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #shiri .sh-turn:not(.turned)::after {
+    animation: none;
+  }
 }
 #shiri .sh-overlay {
   position: absolute;

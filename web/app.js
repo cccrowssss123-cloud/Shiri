@@ -611,6 +611,7 @@
     if (!ready) return
     const now = localDate()
     if (now !== today) {
+      stopDrag()
       if (anchor === today) anchor = preview = now
       today = now
       paint()
@@ -628,12 +629,12 @@
       reconcile()
       window.shiriWake = wake
       window.shiriAction = (action) => {
-        if (!overlay.hidden) return
+        if (drag || !overlay.hidden) return
         if (action.startsWith('open:') && !find(action.split(':')[1])) return
         dispatch(action)
       }
       window.shiriPlan = (text) => {
-        if (!overlay.hidden) return false
+        if (drag || !overlay.hidden) return false
         quickEntry(text)
         return true
       }
@@ -648,6 +649,7 @@
         if (!bridge && e.key === key && e.newValue !== lastBrowserValue) {
           if (overlay.hidden && serialize() === persisted && e.newValue) {
             try {
+              stopDrag()
               applyData(Shiri.decode(e.newValue))
               lastBrowserValue = e.newValue
               persisted = serialize()
@@ -1784,8 +1786,9 @@
         t.finished = ''
         if (t.kind === 'goal' && t.focus > today) t.focus = today
       })
-      return
+      return true
     }
+    if (!validDate(d)) return
     const s = Number(target.dataset.slot ?? t.slot ?? 0)
     if (t.date === d && t.slot === s) return
     if (t.kind === 'goal' && d > t.due) {
@@ -1808,28 +1811,112 @@
           t.finished = ''
         }
         if (clearTime) t.time = ''
-        if (target.classList.contains('sh-date')) anchor = preview = d
+        if (target.classList.contains('sh-date') || (view === 'week' && mon(d) !== mon(anchor)))
+          anchor = preview = d
       },
     )
+    return true
   }
-  function stopDrag(end = false) {
+  // The board owns pointer capture. Only its children are replaced on a
+  // week turn, so the floating card and the drag stay alive across paints.
+  const turnDelay = 450
+  function weekEdge(x, y) {
+    if (view !== 'week') return 0
+    let rect = q('.sh-table', board).getBoundingClientRect()
+    if (!rect.width) rect = q('.sh-miniweek', board).getBoundingClientRect()
+    if (!rect.width || y < rect.top || y > rect.bottom || y < 0 || y >= innerHeight) return 0
+    const width = Math.min(36, rect.width * 0.05)
+    if (x >= rect.right - width && x <= rect.right + 32) return 1
+    if (x >= rect.left && x <= rect.left + width) return -1
+    return 0
+  }
+  function setDropTarget(d, target) {
+    if (target === d.target) return
+    d.target?.classList.remove('sh-drop')
+    target?.classList.add('sh-drop')
+    d.target = target
+  }
+  function clearEdge(d) {
+    clearTimeout(d.timer)
+    d.hint?.remove()
+    d.hint = null
+    d.edge = 0
+    d.locked = false
+  }
+  function trackEdge(d, x, y) {
+    const edge = weekEdge(x, y)
+    d.lastX = x
+    d.lastY = y
+    if (edge === d.edge) return
+    clearEdge(d)
+    if (!edge) return
+    const next = shift(anchor, 7 * edge)
+    if (!validDate(next)) return
+    d.edge = edge
+    const hint = document.createElement('div')
+    d.hint = hint
+    hint.className = 'sh-turn'
+    hint.setAttribute('role', 'status')
+    hint.style.setProperty('--delay', turnDelay + 'ms')
+    hint.style.top = Math.max(12, y - 80) + 'px'
+    if (edge > 0) hint.style.right = '12px'
+    else hint.style.left = q('.sh-main', board).getBoundingClientRect().left + 12 + 'px'
+    hint.textContent = edge > 0 ? '下一周  →' : '←  上一周'
+    surface.append(hint)
+    d.timer = setTimeout(() => {
+      if (drag !== d || d.hint !== hint) return
+      if (weekEdge(d.lastX, d.lastY) !== edge) return clearEdge(d)
+      // One turn per entry. Do not drop onto the new Sunday by accident.
+      d.locked = true
+      setDropTarget(d, null)
+      anchor = preview = next
+      paint()
+      for (const card of board.querySelectorAll('[data-move="' + d.id + '"]')) {
+        card.classList.add('sh-source')
+      }
+      hint.classList.add('turned')
+      hint.textContent = q('.sh-toolbar h1', board).textContent + ' · 拖入格子松开'
+    }, turnDelay)
+  }
+  function targetAt(d, x, y) {
+    if (d.locked && weekEdge(x, y) === d.edge) return null
+    const target = document.elementFromPoint(x, y)?.closest('[data-target]')
+    return target && board.contains(target) ? target : null
+  }
+  function stopDrag(release) {
     if (!drag) return
-    const { id, source, ghost, target } = drag
+    const d = drag
     drag = null
-    if (!ghost) return
+    if (!d.ghost) return
+    const target = release && targetAt(d, release.clientX, release.clientY)
+    clearEdge(d)
     blockClick = true
     setTimeout(() => {
       blockClick = false
     }, 0)
-    source.classList.remove('sh-source')
-    ghost.remove()
-    target?.classList.remove('sh-drop')
-    if (end && target) drop(find(id), target)
+    d.source.classList.remove('sh-source')
+    d.ghost.remove()
+    setDropTarget(d, null)
+    // Undo must capture the starting week. A preview alone never saves.
+    anchor = d.anchor
+    preview = d.preview
+    const task = find(d.id)
+    if (target && task && drop(task, target)) return
+    if (!d.source.isConnected) paint()
   }
   board.addEventListener('pointerdown', (e) => {
     const source = e.target.closest('[data-move]')
-    if (!source || !e.isPrimary || e.button !== 0 || e.target.closest('.sh-check')) return
-    drag = { source, id: source.dataset.move, pointer: e.pointerId, x: e.clientX, y: e.clientY }
+    if (drag || !source || !e.isPrimary || e.button !== 0 || e.target.closest('.sh-check')) return
+    drag = {
+      source,
+      id: source.dataset.move,
+      pointer: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      anchor,
+      preview,
+      edge: 0,
+    }
   })
   root.addEventListener('pointermove', (e) => {
     if (!drag || drag.pointer !== e.pointerId) return
@@ -1849,31 +1936,42 @@
       surface.append(d.ghost)
     }
     e.preventDefault()
-    const bounds = surface.getBoundingClientRect()
-    d.ghost.style.left = e.clientX - bounds.left - d.dx + 'px'
-    d.ghost.style.top = e.clientY - bounds.top - d.dy + 'px'
-    let dest = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-target]')
-    if (!board.contains(dest || null)) dest = null
-    if (dest !== d.target) {
-      d.target?.classList.remove('sh-drop')
-      dest?.classList.add('sh-drop')
-      d.target = dest
-    }
+    const x = e.clientX,
+      y = e.clientY
+    d.ghost.style.left = Math.max(0, Math.min(x - d.dx, innerWidth - d.ghost.offsetWidth)) + 'px'
+    d.ghost.style.top = y - d.dy + 'px'
+    trackEdge(d, x, y)
+    setDropTarget(d, targetAt(d, x, y))
   })
   window.addEventListener(
     'pointerup',
     (e) => {
-      if (e.pointerId === drag?.pointer) stopDrag(true)
+      if (e.pointerId === drag?.pointer) stopDrag(e)
     },
     true,
   )
-  window.addEventListener('pointercancel', () => stopDrag())
+  window.addEventListener('pointercancel', (e) => {
+    if (e.pointerId === drag?.pointer) stopDrag()
+  })
+  board.addEventListener('lostpointercapture', (e) => {
+    if (e.target === board && e.pointerId === drag?.pointer) stopDrag()
+  })
   window.addEventListener('blur', () => stopDrag())
+  // Replacing the source card can move keyboard focus outside the board.
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (drag && e.key === 'Escape' && !composing(e)) {
+        e.preventDefault()
+        stopDrag()
+      }
+    },
+    true,
+  )
   root.addEventListener('keydown', (e) => {
     if (composing(e)) return
     if (e.key === 'Escape') {
       e.preventDefault()
-      stopDrag()
       dismiss()
     }
     if (e.key === 'Tab' && !overlay.hidden) {
